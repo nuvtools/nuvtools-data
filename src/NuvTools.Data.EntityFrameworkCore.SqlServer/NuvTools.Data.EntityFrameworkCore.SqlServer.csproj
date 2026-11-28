@@ -7,7 +7,7 @@
 		<Copyright>Copyright © 2026 Nuv Tools</Copyright>
 		<PackageProjectUrl>https://nuvtools.com</PackageProjectUrl>
 		<Description>SQL Server integration for NuvTools.Data.EntityFrameworkCore with simplified DbContext registration and configuration from appsettings.json.</Description>
-		<Version>11.0.0</Version>
+		<Version>11.0.1</Version>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
 		<PackageIcon>icon.png</PackageIcon>
@@ -71,6 +71,12 @@
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.23" Condition="'$(TargetFramework)' == 'net9.0'" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" Condition="'$(TargetFramework)' == 'net10.0'" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+		<!-- SqlClient 7 (EF Core 11) moved Entra ID authentication ("Active Directory Default", "Managed
+		     Identity", "Interactive") into its own package; without it an app on .NET 11 cannot sign in to Azure
+		     SQL. EF Core 8-10 use SqlClient 5/6, which still carry it. 7.1.x matches SqlClient 7; 8.0 needs
+		     SqlClient 8, which EF Core 11 does not use. -->
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" Condition="'$(TargetFramework)' == 'net11.0'" />
+		<PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="7.1.2" Condition="'$(TargetFramework)' == 'net11.0'" />
 	</ItemGroup>
 
 	<ItemGroup>

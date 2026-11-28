@@ -56,6 +56,7 @@ Specialized helpers for SQL Server with EF Core:
 - **Simple Registration**: `AddDatabase` and `AddDatabaseByConnectionName` extension methods
 - **Configuration Integration**: Load connection strings from `appsettings.json`
 - **SQL Server Options**: Configure SQL Server-specific options via `SqlServerDbContextOptionsBuilder`
+- **Entra ID sign-in on .NET 11**: brings `Microsoft.Data.SqlClient.Extensions.Azure`, which SqlClient 7 split out, so `Authentication=Active Directory Default` (managed identity) keeps working with no extra reference
 
 ```bash
 dotnet add package NuvTools.Data.EntityFrameworkCore.SqlServer
