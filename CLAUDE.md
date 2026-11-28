@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NuvTools.Data is a multi-library .NET solution providing data access and manipulation utilities with Entity Framework Core integration. The solution targets .NET 8, .NET 9, and .NET 10, and consists of four main libraries organized in a layered architecture:
+NuvTools.Data is a multi-library .NET solution providing data access and manipulation utilities with Entity Framework Core integration. The solution targets .NET 8, .NET 9, .NET 10, and .NET 11 (`net8.0;net9.0;net10.0;net11.0`), and consists of four main libraries organized in a layered architecture:
 
 1. **NuvTools.Data**: Core library with ORM-agnostic helpers for paging, filtering, and sorting
 2. **NuvTools.Data.EntityFrameworkCore**: EF Core extensions for DbContext management and repository patterns
@@ -41,7 +41,7 @@ dotnet test tests/NuvTools.Data.EntityFrameworkCore.Test/NuvTools.Data.EntityFra
 dotnet test --collect:"XPlat Code Coverage"
 ```
 
-The test projects use NUnit as the testing framework (version 4.4.0) and target .NET 10 only.
+The test projects use NUnit as the testing framework (version 5.0.0) and target `net10.0` and `net11.0`.
 
 ## Project Structure
 
@@ -132,7 +132,7 @@ Both support:
 - IDE0063 (simple using statements): Suppressed
 
 ### NuGet Package Settings
-- Version: 10.0.2 (keep synchronized across all projects)
+- Version: 11.0.0 (keep synchronized across all projects; the major version follows the newest supported .NET)
 - All packages include icon.png, LICENSE, and README.md
 - Repository: https://github.com/nuvtools/nuvtools-data
 
@@ -141,26 +141,31 @@ Both support:
 ### Core Library (NuvTools.Data)
 - No external dependencies (ORM-agnostic)
 
+Platform packages are referenced per target framework from that framework's own .NET line: `net8.0` → 8.0.x, `net9.0` → 9.0.x, `net10.0` → 10.0.x, `net11.0` → 11.0.x (e.g. EF Core 8.0.34 / 9.0.23 / 10.0.15 / 11.0.0). Check the `.csproj` files for exact versions.
+
 ### EF Core Libraries
-- Microsoft.EntityFrameworkCore 10.0.2
-- Microsoft.Extensions.Configuration.Json 10.0.2
-- NuvTools.Common 10.0.2
+- Microsoft.EntityFrameworkCore (per framework)
+- Microsoft.Extensions.Configuration.Json (per framework)
+- NuvTools.Common 11.0.0
 
 ### SQL Server Library
-- Microsoft.EntityFrameworkCore.SqlServer 10.0.2
+- Microsoft.EntityFrameworkCore.SqlServer (per framework)
+- System.Security.Cryptography.Pkcs (per framework; lifts the vulnerable version pulled in by Microsoft.Data.SqlClient)
 
 ### PostgreSQL Library
-- Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0
+- Npgsql.EntityFrameworkCore.PostgreSQL (per framework: 8.0.11 / 9.0.4 / 10.0.4 / 11.0.0)
 
 ### Test Libraries
-- NUnit 4.4.0
-- NUnit3TestAdapter 6.1.0
-- Microsoft.NET.Test.Sdk 18.0.1
+- NUnit 5.0.0
+- NUnit3TestAdapter 6.3.1
+- Microsoft.NET.Test.Sdk 18.12.0
+- Microsoft.EntityFrameworkCore.InMemory (per framework)
 
 ## Development Guidelines
 
 When modifying this codebase:
-- Maintain multi-targeting for net8, net9, and net10
+- Maintain multi-targeting for net8.0, net9.0, net10.0, and net11.0 (building requires the .NET 11 SDK)
+- Reference platform packages per target framework from that framework's own .NET line
 - Keep version numbers synchronized across all .csproj files
 - Use the Result pattern for all data operations (IResult/IResult<T>)
 - Prefer async operations with CancellationToken support

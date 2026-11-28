@@ -7,9 +7,9 @@ Nuv Tools Data Libraries are a set of .NET libraries designed to simplify and st
 
 ## Key Features
 
-- **Multi-Framework Support**: .NET 8, .NET 9, and .NET 10
+- **Multi-Framework Support**: .NET 8, .NET 9, .NET 10, and .NET 11
 - **ORM-Agnostic Core**: Base paging and sorting utilities work with any data source
-- **EF Core Integration**: First-class support for Entity Framework Core 10.0
+- **EF Core Integration**: First-class support for Entity Framework Core (8.0 through 11.0, matching each target framework)
 - **Result Pattern**: All database operations return `IResult` or `IResult<T>` for consistent error handling
 - **Async-First**: All EF Core operations are async with `CancellationToken` support
 - **Bulk Operations**: Efficient bulk add, update, and remove operations
@@ -275,11 +275,12 @@ await _context.AddOrRemoveFromListAsync(products, p => p.Id);
 
 ## 📋 Requirements
 
-- **.NET SDK**: 8.0, 9.0, or 10.0
-- **Entity Framework Core**: 10.1.0 (for EF Core libraries)
-- **Database Providers**:
-  - SQL Server: Microsoft.EntityFrameworkCore.SqlServer 10.1.0
-  - PostgreSQL: Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0
+- **Target frameworks**: .NET 8.0, 9.0, 10.0, or 11.0 (`net8.0`, `net9.0`, `net10.0`, `net11.0`)
+- **.NET SDK**: building this repository needs the .NET 11 SDK
+- **Entity Framework Core** (for EF Core libraries): each target framework references EF Core from its own .NET line (`net8.0` → 8.0.x, `net9.0` → 9.0.x, `net10.0` → 10.0.x, `net11.0` → 11.0.x)
+- **Database Providers** (same per-framework policy):
+  - SQL Server: Microsoft.EntityFrameworkCore.SqlServer
+  - PostgreSQL: Npgsql.EntityFrameworkCore.PostgreSQL (8.0.x / 9.0.x / 10.0.x / 11.0.x)
 
 ## 🔧 Development
 
@@ -308,6 +309,12 @@ dotnet build NuvTools.Data.slnx -c Release
 Packages are automatically generated in `bin/Release` folders when building in Release configuration.
 
 ## 📝 Version History
+
+### Version 11.0.0
+- Added .NET 11 support; all libraries target `net8.0`, `net9.0`, `net10.0` and `net11.0` (TFM names normalized from `net8`/`net9`)
+- Per-framework dependency alignment: each target framework references the .NET platform packages (EF Core, Microsoft.Extensions.*, Npgsql EF provider, System.Security.Cryptography.Pkcs) from its own .NET line — e.g. EF Core 8.0.x on `net8.0` instead of 9.0.x
+- Updated dependencies to the latest stable releases; NuvTools.* references are 11.0.0
+- Test projects now target `net10.0` and `net11.0`
 
 ### Version 10.1.4
 - **New Feature**: `PagingCountMode.SkipCount` to skip expensive `COUNT(*)` queries on large datasets
