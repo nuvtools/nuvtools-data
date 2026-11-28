@@ -178,6 +178,20 @@ public class ProductService
 }
 ```
 
+### Storing every date and time in UTC
+
+Call `StoreDateTimesInUtc()` from `ConfigureConventions` and the database keeps every instant in UTC, explicitly: each `DateTimeOffset` is written at +00:00 whatever offset it arrived with, and each `DateTime` is written and read as UTC. Calendar dates belong in `DateOnly` and are left alone.
+
+```csharp
+using NuvTools.Data.EntityFrameworkCore.Extensions;
+
+protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+{
+    base.ConfigureConventions(configurationBuilder);
+    configurationBuilder.StoreDateTimesInUtc();
+}
+```
+
 ### Serializing a read-then-write (DbContextBase)
 
 Allocating the next value of a per-tenant sequence is a read followed by a write, so every concurrent
