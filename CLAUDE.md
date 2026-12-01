@@ -4,12 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NuvTools.Data is a multi-library .NET solution providing data access and manipulation utilities with Entity Framework Core integration. The solution targets .NET 8, .NET 9, .NET 10, and .NET 11 (`net8.0;net9.0;net10.0;net11.0`), and consists of four main libraries organized in a layered architecture:
+NuvTools.Data is a multi-library .NET solution providing data access and manipulation utilities with Entity Framework Core integration. The solution targets .NET 8, .NET 9, .NET 10, and .NET 11 (`net8.0;net9.0;net10.0;net11.0`), and consists of five main libraries organized in a layered architecture:
 
 1. **NuvTools.Data**: Core library with ORM-agnostic helpers for paging, filtering, and sorting
 2. **NuvTools.Data.EntityFrameworkCore**: EF Core extensions for DbContext management and repository patterns
 3. **NuvTools.Data.EntityFrameworkCore.SqlServer**: SQL Server-specific DbContext registration helpers
 4. **NuvTools.Data.EntityFrameworkCore.PostgreSQL**: PostgreSQL-specific DbContext registration helpers with snake_case naming conventions
+5. **NuvTools.Data.EntityFrameworkCore.Sqlite**: SQLite-specific DbContext registration helpers, for local and embedded databases
 
 ## Build Commands
 
@@ -61,10 +62,14 @@ src/
     Extensions/
       ServiceCollectionExtensions.cs          # PostgreSQL DI registration
       ModelBuilderExtensions.cs               # Snake case naming convention helper
+  NuvTools.Data.EntityFrameworkCore.Sqlite/
+    Extensions/
+      ServiceCollectionExtensions.cs          # SQLite DI registration
 
 tests/
   NuvTools.Data.Test/
   NuvTools.Data.EntityFrameworkCore.Test/
+  NuvTools.Data.EntityFrameworkCore.Sqlite.Test/
 ```
 
 ## Key Architecture Patterns
@@ -98,7 +103,7 @@ All operations use the Result pattern (from NuvTools.Common.ResultWrapper) for e
 
 ### Database Registration
 
-SQL Server and PostgreSQL libraries provide similar extension methods for DI registration:
+SQL Server, PostgreSQL and SQLite libraries provide similar extension methods for DI registration:
 
 **SQL Server:**
 ```csharp
@@ -114,9 +119,18 @@ services.AddDatabase<MyContext>(connectionString);
 modelBuilder.UseSnakeCaseNamingConvention();
 ```
 
-Both support:
+**SQLite:**
+```csharp
+services.AddDatabase<MyContext>("Data Source=app.db");
+services.AddDatabaseByConnectionName<MyContext>("ConnectionName");
+```
+
+SQLite registers no `IDbContextTransactionLock`: it allows one writer per database file, so
+`AcquireTransactionLockAsync` does nothing there.
+
+All support:
 - Loading from appsettings.json (default) or IConfiguration
-- Custom options builder actions (SqlServerDbContextOptionsBuilder/NpgsqlDbContextOptionsBuilder)
+- Custom options builder actions (SqlServerDbContextOptionsBuilder/NpgsqlDbContextOptionsBuilder/SqliteDbContextOptionsBuilder)
 - ServiceLifetime configuration (default: Scoped)
 
 ## Code Standards
@@ -155,6 +169,9 @@ Platform packages are referenced per target framework from that framework's own 
 ### PostgreSQL Library
 - Npgsql.EntityFrameworkCore.PostgreSQL (per framework: 8.0.11 / 9.0.4 / 10.0.4 / 11.0.0)
 
+### SQLite Library
+- Microsoft.EntityFrameworkCore.Sqlite (per framework, same versions as Microsoft.EntityFrameworkCore)
+
 ### Test Libraries
 - NUnit 5.0.0
 - NUnit3TestAdapter 6.3.1
@@ -177,7 +194,7 @@ When modifying this codebase:
 
 `.github/workflows/ci.yml` builds the solution in Release with `-warnaserror` and runs the tests on every push and pull request to `main`.
 
-Each package has its own manually-run publish workflow (`data-publish.yml`, `entityframeworkcore-publish.yml`, `postgresql-publish.yml` and `sqlserver-publish.yml`), calling the reusable `package-publish.yml`. It reads `<Version>` from the `.csproj` (never computes it), verifies the package, pushes through nuget.org trusted publishing behind the `nuget` environment, and then writes the release tag (`data-vX.Y.Z`, `entityframeworkcore-vX.Y.Z`, `postgresql-vX.Y.Z` and `sqlserver-vX.Y.Z`). See *Releasing* in the README.
+Each package has its own manually-run publish workflow (`data-publish.yml`, `entityframeworkcore-publish.yml`, `postgresql-publish.yml`, `sqlserver-publish.yml` and `sqlite-publish.yml`), calling the reusable `package-publish.yml`. It reads `<Version>` from the `.csproj` (never computes it), verifies the package, pushes through nuget.org trusted publishing behind the `nuget` environment, and then writes the release tag (`data-vX.Y.Z`, `entityframeworkcore-vX.Y.Z`, `postgresql-vX.Y.Z`, `sqlserver-vX.Y.Z` and `sqlite-vX.Y.Z`). See *Releasing* in the README.
 
 - A new package needs its own small workflow file and a row in the README table.
 - The SourceLink and symbol settings (`PublishRepositoryUrl`, `EmbedUntrackedSources`, `IncludeSymbols`, `snupkg`) must be in every packable project: the workflow fails a package without its `.snupkg`.

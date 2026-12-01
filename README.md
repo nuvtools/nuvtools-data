@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NuvTools.Data.svg)](https://www.nuget.org/packages/NuvTools.Data/)
 [![License](https://img.shields.io/github/license/nuvtools/nuvtools-data)](https://github.com/nuvtools/nuvtools-data/blob/main/LICENSE)
 
-Nuv Tools Data Libraries are a set of .NET libraries designed to simplify and standardize data access and manipulation. They provide abstractions and helpers for common data operations, as well as seamless integration with Entity Framework Core for SQL Server and PostgreSQL.
+Nuv Tools Data Libraries are a set of .NET libraries designed to simplify and standardize data access and manipulation. They provide abstractions and helpers for common data operations, as well as seamless integration with Entity Framework Core for SQL Server, PostgreSQL and SQLite.
 
 ## Key Features
 
@@ -75,6 +75,19 @@ Specialized helpers for PostgreSQL with EF Core:
 dotnet add package NuvTools.Data.EntityFrameworkCore.PostgreSQL
 ```
 
+### NuvTools.Data.EntityFrameworkCore.Sqlite
+
+[![NuGet](https://img.shields.io/nuget/v/NuvTools.Data.EntityFrameworkCore.Sqlite.svg)](https://www.nuget.org/packages/NuvTools.Data.EntityFrameworkCore.Sqlite/)
+
+Specialized helpers for SQLite with EF Core, for local and embedded databases:
+- **Simple Registration**: `AddDatabase` and `AddDatabaseByConnectionName` extension methods
+- **Configuration Integration**: Load connection strings from `appsettings.json`
+- **SQLite Options**: Configure SQLite-specific options via `SqliteDbContextOptionsBuilder`
+
+```bash
+dotnet add package NuvTools.Data.EntityFrameworkCore.Sqlite
+```
+
 ## Quick Start
 
 ### Basic Paging (NuvTools.Data)
@@ -141,6 +154,24 @@ public class MyDbContext : DbContextBase
     }
 }
 ```
+
+### SQLite (NuvTools.Data.EntityFrameworkCore.Sqlite)
+
+```csharp
+using NuvTools.Data.EntityFrameworkCore.Sqlite.Extensions;
+
+// A database file on the local machine
+builder.Services.AddDatabase<MyDbContext>("Data Source=app.db");
+
+// Or by connection name, with SQLite-specific options
+builder.Services.AddDatabaseByConnectionName<MyDbContext>(
+    "DefaultConnection",
+    sqliteOptions => sqliteOptions.MigrationsAssembly("MyApp.Infrastructure.Data.Sqlite")
+);
+```
+
+No transaction lock is registered for SQLite: it allows one writer per database file, so
+`AcquireTransactionLockAsync` does nothing there.
 
 ### Using DbContextBase
 
@@ -296,6 +327,7 @@ await _context.AddOrRemoveFromListAsync(products, p => p.Id);
 - **Database Providers** (same per-framework policy):
   - SQL Server: Microsoft.EntityFrameworkCore.SqlServer
   - PostgreSQL: Npgsql.EntityFrameworkCore.PostgreSQL (8.0.x / 9.0.x / 10.0.x / 11.0.x)
+  - SQLite: Microsoft.EntityFrameworkCore.Sqlite
 
 ## 🔧 Development
 
@@ -373,6 +405,7 @@ exactly one package. The steps themselves are shared, in the reusable `package-p
 | `NuvTools.Data.EntityFrameworkCore` | `entityframeworkcore-publish.yml` | `entityframeworkcore-vX.Y.Z` |
 | `NuvTools.Data.EntityFrameworkCore.PostgreSQL` | `postgresql-publish.yml` | `postgresql-vX.Y.Z` |
 | `NuvTools.Data.EntityFrameworkCore.SqlServer` | `sqlserver-publish.yml` | `sqlserver-vX.Y.Z` |
+| `NuvTools.Data.EntityFrameworkCore.Sqlite` | `sqlite-publish.yml` | `sqlite-vX.Y.Z` |
 
 1. Set the package's `<Version>` in its `.csproj` and merge it. That is the version that gets
    published; the workflow reads it and never computes one.
@@ -391,7 +424,7 @@ project depends on whatever `<Version>` that one has in the commit. The workflow
 version is on nuget.org and refuses to push a package whose dependency is not there yet. So:
 
 - `NuvTools.Data` before `NuvTools.Data.EntityFrameworkCore`.
-- `NuvTools.Data.EntityFrameworkCore` before `NuvTools.Data.EntityFrameworkCore.PostgreSQL` and `NuvTools.Data.EntityFrameworkCore.SqlServer`.
+- `NuvTools.Data.EntityFrameworkCore` before `NuvTools.Data.EntityFrameworkCore.PostgreSQL`, `NuvTools.Data.EntityFrameworkCore.SqlServer` and `NuvTools.Data.EntityFrameworkCore.Sqlite`.
 
 That check knows a version exists, not what is in it: when a referenced package changes its public
 API, bump and publish it first, then bump and publish the packages built on it.
